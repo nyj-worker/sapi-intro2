@@ -3,7 +3,7 @@
 `dist/index.html`을 직접 열거나 `dist` 폴더를 정적 호스팅에 배포합니다. 배포용 파일은 이미 준비되어 있습니다.
 
 - `dist/index.html`: 소개, 내비게이션, 회원 테이블 구조
-- `dist/app.js`: 성과물 24건, 회원 11명 및 검색·필터·메뉴 기능
+- `dist/app.js`: 성과물 24건, 회원 13명 및 검색·필터·메뉴 기능
 - `dist/style.css`: 데스크톱, 모바일, A4 인쇄 스타일
 - `dist/city.svg`: 자체 제작 도시 일러스트
 - `dist/hero-3d.js`: Three.js 기반 도시와 남양주시 지도 레이어, 시점 및 애니메이션
