@@ -230,8 +230,18 @@
 }
 
 /* 사이드바 동아리 보도 자료 버튼 */
+#sidebar {
+  overflow-y: auto;
+}
 .sidebar-extra {
   margin-top: 18px;
+  flex-shrink: 0;
+}
+.sidebar-extra[open] {
+  margin-bottom: 18px;
+}
+.sidebar-press-btn::-webkit-details-marker {
+  display: none;
 }
 .sidebar-press-btn {
   display: flex;
@@ -253,23 +263,55 @@
   transition: background .22s ease, color .22s ease, border-color .22s ease, transform .22s ease, box-shadow .22s ease;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
-.sidebar-press-btn:hover {
+.sidebar-press-btn:hover,
+.sidebar-extra[open] .sidebar-press-btn {
   background: #252b32;
   color: #ffffff;
   border-color: #252b32;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(37, 43, 50, 0.12);
 }
-.sidebar-press-btn .press-arrow {
-  color: var(--accent);
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1;
-  transition: transform .22s ease, color .22s ease;
+.sidebar-press-btn::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: -3px 3px 0 10px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform .2s ease;
 }
-.sidebar-press-btn:hover .press-arrow {
-  color: #ffffff;
-  transform: translate(2px, -2px);
+.sidebar-extra[open] .sidebar-press-btn::after {
+  transform: translate(2px, 3px) rotate(225deg);
+}
+.press-options {
+  margin-top: 6px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(37, 43, 50, .06);
+}
+.press-options button {
+  display: block;
+  width: 100%;
+  padding: 12px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.press-options button:hover,
+.press-options button:focus-visible {
+  background: #eaede6;
+}
+.press-options button:focus-visible {
+  outline: 2px solid var(--accent);
 }
 .sidebar-press-btn:focus-visible {
   outline: 2px solid var(--accent);

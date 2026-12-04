@@ -306,7 +306,7 @@ body.press-modal-open {
 /* 기사 메인 헤드라인 */
 .press-article-headline {
   margin: 0 0 18px;
-  font-size: clamp(26px, 3.2vw, 36px);
+  font-size: calc(32px * var(--reader-zoom, 1));
   font-weight: 800;
   line-height: 1.35;
   letter-spacing: -0.045em;
@@ -315,10 +315,10 @@ body.press-modal-open {
 }
 
 /* 기사 부제목 */
-.press-article-subheadline {
+.press-reader-view .press-article-subheadline {
   margin: 0 0 24px;
   padding: 12px 18px;
-  font-size: 17px;
+  font-size: calc(17px * var(--reader-zoom, 1));
   font-weight: 600;
   line-height: 1.6;
   color: #4a5560;
@@ -565,7 +565,7 @@ body.press-modal-open {
 /* ==========================================================================
    반응형 최적화 (모바일 및 태블릿)
    ========================================================================== */
-@media (max-width: 768px) {
+@media (max-width: 960px) {
   .press-modal {
     width: calc(100vw - 16px);
     height: calc(100dvh - 20px);
@@ -629,12 +629,19 @@ body.press-modal-open {
     padding: 24px 18px 48px;
   }
   .press-article-headline {
-    font-size: 22px;
+    font-size: calc(22px * var(--reader-zoom, 1));
   }
-  .press-article-subheadline {
-    font-size: 14.5px;
+  .press-reader-view .press-article-subheadline {
+    font-size: calc(14.5px * var(--reader-zoom, 1));
     padding: 10px 14px;
   }
+}
+
+@media (max-width: 360px) {
+  .press-modal-header { padding-inline: 8px; }
+  .press-modal-actions { gap: 3px; }
+  .press-zoom-label { min-width: 34px; }
+  .press-external-link, .press-fullscreen-btn { padding-inline: 6px; }
 }
 
 @media print {

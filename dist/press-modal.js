@@ -6,8 +6,9 @@
  */
 (() => {
   const modal = document.getElementById('press-modal');
-  const openBtn = document.getElementById('open-press-modal');
-  if (!modal || !openBtn) return;
+  const pressMenu = document.getElementById('press-menu');
+  if (!modal || !pressMenu) return;
+  const menuToggle = pressMenu.querySelector('summary');
 
   // 페이지 진입 시 모달이 닫힌 상태를 확실히 보장
   if (modal.open) {
@@ -31,12 +32,12 @@
   const fullscreenText = fullscreenBtn.querySelector('.fullscreen-text');
   const closeBtn = modal.querySelector('.press-close-btn');
 
-  const ARTICLE_URL = 'https://www.hani.co.kr/arti/area/capital/1280494.html';
+  const articles = readerView.querySelectorAll('article');
+  const externalLink = modal.querySelector('.press-external-link');
   const MIN_ZOOM = 0.8;
   const MAX_ZOOM = 2.0;
   const ZOOM_STEP = 0.2;
   let currentZoom = 1.0;
-  let activeTab = 'reader'; // 'reader' | 'web'
 
   // 1. 배율 확대 / 축소 적용
   function setZoom(nextZoom) {
@@ -46,15 +47,7 @@
     if (readerView) {
       const basePx = 18 * currentZoom;
       readerView.style.setProperty('--reader-font-base', `${basePx}px`);
-      
-      const headline = readerView.querySelector('.press-article-headline');
-      if (headline) {
-        headline.style.fontSize = `calc(32px * ${currentZoom})`;
-      }
-      const subheadline = readerView.querySelector('.press-article-subheadline');
-      if (subheadline) {
-        subheadline.style.fontSize = `calc(17px * ${currentZoom})`;
-      }
+      readerView.style.setProperty('--reader-zoom', currentZoom);
     }
 
     // B. 원문 웹페이지 모드 (iframe 스케일)
@@ -83,7 +76,6 @@
 
   // 2. 탭 전환 (기사 읽기 모드 <-> 원문 웹페이지 모드)
   function switchTab(mode) {
-    activeTab = mode;
     if (mode === 'reader') {
       tabReader?.classList.add('is-active');
       tabReader?.setAttribute('aria-selected', 'true');
@@ -102,16 +94,17 @@
       if (webView) webView.classList.add('is-visible');
 
       // 사용자가 원문 탭을 눌렀을 때만 외부 웹사이트 iframe 로드 (최적화)
-      if (iframe && !iframe.src) {
-        iframe.src = ARTICLE_URL;
-        iframe.addEventListener('load', () => {
-          loading?.classList.add('is-hidden');
-        }, { once: true });
+      if (!iframe.hasAttribute('src')) {
+        loading.classList.remove('is-hidden');
+        iframe.src = externalLink.href;
       }
     }
     setZoom(currentZoom);
   }
 
+  iframe.addEventListener('load', () => {
+    if (iframe.hasAttribute('src')) loading.classList.add('is-hidden');
+  });
   tabReader?.addEventListener('click', () => switchTab('reader'));
   tabWeb?.addEventListener('click', () => switchTab('web'));
 
@@ -146,10 +139,27 @@
   document.addEventListener('fullscreenchange', syncFullscreenUI);
 
   // 4. 모달 열기 및 닫기
-  function openModal() {
-    // 기본적으로 초고속 기사 읽기 모드로 즉시 오픈
+  function openModal(selectedArticle) {
+    const { paper, edition } = selectedArticle.dataset;
+    articles.forEach(article => {
+      article.hidden = article !== selectedArticle;
+    });
+    modal.querySelector('.press-logo-badge').textContent = paper;
+    modal.querySelector('.press-edition').textContent = edition;
+    externalLink.href = selectedArticle.querySelector('.press-source-btn').href;
+    externalLink.title = `${paper} 공식 사이트 새 탭에서 열기`;
+    iframe.title = `${paper} 동아리 보도 자료 기사`;
+    loading.querySelector('p').textContent = `${paper} 공식 웹페이지를 불러오는 중입니다…`;
+
+    // 닫힌 메뉴 안의 항목 대신 화면에 남는 버튼으로 초점을 돌려준다.
+    pressMenu.open = false;
+    const drawerOpen = document.body.classList.contains('menu-open');
+    if (drawerOpen) document.querySelector('.backdrop').click();
+    const returnTarget = drawerOpen ? document.querySelector('.menu-toggle') : menuToggle;
+    returnTarget.focus({ preventScroll: true });
+
+    currentZoom = 1;
     switchTab('reader');
-    setZoom(1.0);
 
     modal.showModal();
     document.body.classList.add('press-modal-open');
@@ -157,12 +167,6 @@
     // 모달 본문 스크롤 상단으로 초기화
     const modalBody = modal.querySelector('.press-modal-body');
     if (modalBody) modalBody.scrollTop = 0;
-
-    // 모바일 서랍 메뉴가 열려 있다면 닫기
-    if (document.body.classList.contains('menu-open')) {
-      const backdrop = document.querySelector('.backdrop');
-      if (backdrop) backdrop.click();
-    }
   }
 
   function closeModal() {
@@ -174,9 +178,24 @@
     modal.close();
   }
 
-  openBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    openModal();
+  pressMenu.querySelectorAll('[data-article]').forEach(button => {
+    button.addEventListener('click', () => {
+      openModal(document.getElementById(button.dataset.article));
+    });
+  });
+
+  function dismissMenu(event) {
+    if (pressMenu.open && !pressMenu.contains(event.target)) pressMenu.open = false;
+  }
+
+  document.addEventListener('click', dismissMenu);
+  document.addEventListener('focusin', dismissMenu);
+  pressMenu.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !pressMenu.open) return;
+    event.preventDefault();
+    event.stopPropagation();
+    pressMenu.open = false;
+    menuToggle.focus();
   });
 
   closeBtn?.addEventListener('click', closeModal);
@@ -189,6 +208,7 @@
   });
 
   modal.addEventListener('close', () => {
+    iframe.removeAttribute('src');
     document.body.classList.remove('press-modal-open');
     if (document.fullscreenElement === modal) {
       document.exitFullscreen().catch(() => {});
